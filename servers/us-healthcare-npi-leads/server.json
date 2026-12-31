@@ -1,0 +1,44 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BrianLiWei/us-healthcare-npi-leads",
+  "title": "US Healthcare NPI Registry Leads (Open Registry Labs)",
+  "description": "Search 8M+ CMS NPPES v2.1 clinics & clinicians with authorized officials, phones & state licenses.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/open-registry-labs/us-healthcare-npi-leads",
+  "repository": {
+    "url": "https://github.com/BrianLiWei/open-registry-mcp",
+    "source": "github",
+    "subfolder": "servers/us-healthcare-npi-leads"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/BrianLiWei/open-registry-mcp/main/icons/us-healthcare-npi-leads.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=open-registry-labs/us-healthcare-npi-leads",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your Apify API token sent as a Bearer token (https://console.apify.com/settings/integrations?createApiToken=true&for=MCP). Apify includes $5/mo free credits.",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {apify_token}",
+          "variables": {
+            "apify_token": {
+              "description": "Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

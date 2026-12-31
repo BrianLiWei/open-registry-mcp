@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BrianLiWei/sec-form-d-startup-leads",
+  "title": "SEC Form D Startup Funding Leads (Open Registry Labs)",
+  "description": "Daily US operating startup Form D filings from SEC EDGAR — excludes hedge funds/SPVs, with CEOs.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/open-registry-labs/sec-form-d-startup-leads",
+  "repository": {
+    "url": "https://github.com/BrianLiWei/sec-form-d-funding-tracker",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/BrianLiWei/open-registry-mcp/main/icons/sec-form-d-startup-leads.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=open-registry-labs/sec-form-d-startup-leads",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your Apify API token sent as a Bearer token (https://console.apify.com/settings/integrations?createApiToken=true&for=MCP). Apify includes $5/mo free credits.",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {apify_token}",
+          "variables": {
+            "apify_token": {
+              "description": "Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
