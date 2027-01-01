@@ -1,17 +1,64 @@
 {
-  "name": "US Building & Solar Permits Daily Leads (Open Registry Labs)",
+  "name": "US Building & Solar Permits Daily Leads & Digest (Open Registry Labs)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup (2 minutes)\n1. Set environment variable `APIFY_TOKEN` (free $5/mo Apify credit covers ~2,500 permits/mo).\n2. Set environment variable `ALERT_WEBHOOK_URL` (Slack / Discord / Make webhook URL).\n3. Adjust `cities`, `tradeCategories`, and `minEstimatedCostUsd` in **Fetch US Permits**.\n\nDocs: https://brianliwei.github.io/ | Store: https://apify.com/open-registry-labs/us-building-solar-permits",
-        "height": 200,
-        "width": 340
+        "content": "## 1. Overview & Setup (2 minutes)\n\nPull normalized residential and commercial building, solar, roofing, HVAC, and construction permits across **Austin, NYC, Chicago, Seattle, San Francisco, and Los Angeles** every weekday at 8:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,500 normalized permits/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, Make, or field-sales CRM webhook.\n\nRun **Run Manually to Test** first to inspect normalized fields.",
+        "height": 300,
+        "width": 440,
+        "color": 4
       },
-      "id": "sticky-setup-permits",
-      "name": "Setup Instructions",
+      "id": "sticky-permits-1",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 60]
+      "position": [
+        100,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Dedupe & Priority Scoring\n\nEdit **Configure Search Filters** to tune `lookbackDays`, `minEstimatedCostUsd`, `maxResults`, and `highScoreThreshold` \u2014 no code editing required.\n\n- **Deduplicate Records** strips repeated `permitNumber` filings across runs.\n- **Score & Format Lead** classifies each project as `HIGH` or `STANDARD` and prepares clean contractor call-ready cards with phone, address, and estimated cost.",
+        "height": 300,
+        "width": 440,
+        "color": 5
+      },
+      "id": "sticky-permits-2",
+      "name": "Dedupe & Scoring Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        570,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Priority Routing & Disclaimer\n\n- **True (`HIGH`)**: Sends immediate alert for high-value projects with strong contractor contact completeness.\n- **False (`STANDARD`)**: Groups remaining permits via **Aggregate Digest Batch** into a single daily summary message.\n\nOptional filters in the HTTP node include `cities` and `tradeCategories` (`solar`, `roofing`, `commercial`, `electrical`, `hvac`).\n\n*Independent tool reading public municipal open data; not affiliated with any city government. Docs: https://brianliwei.github.io/*",
+        "height": 300,
+        "width": 460,
+        "color": 6
+      },
+      "id": "sticky-permits-3",
+      "name": "Routing & Disclaimer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-permits",
+      "name": "Run Manually to Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        120,
+        410
+      ]
     },
     {
       "parameters": {
@@ -24,11 +71,55 @@
           ]
         }
       },
-      "id": "schedule-trigger-permits",
+      "id": "schedule-permits",
       "name": "Weekday 8 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 320]
+      "position": [
+        120,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-permits-1",
+              "name": "lookbackDays",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "assign-permits-2",
+              "name": "minEstimatedCostUsd",
+              "value": 25000,
+              "type": "number"
+            },
+            {
+              "id": "assign-permits-3",
+              "name": "maxResults",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "assign-permits-4",
+              "name": "highScoreThreshold",
+              "value": 60,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-permits",
+      "name": "Configure Search Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        490
+      ]
     },
     {
       "parameters": {
@@ -49,16 +140,47 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"lookbackDays\": 7,\n  \"tradeCategories\": [\"solar\", \"roofing\", \"commercial\"],\n  \"minEstimatedCostUsd\": 25000,\n  \"maxResults\": 30\n}",
+        "jsonBody": "={{ JSON.stringify({ lookbackDays: Number($json.lookbackDays), tradeCategories: ['solar', 'roofing', 'commercial'], minEstimatedCostUsd: Number($json.minEstimatedCostUsd), maxResults: Number($json.maxResults) }) }}",
         "options": {
           "timeout": 120000
         }
       },
       "id": "http-fetch-permits",
-      "name": "Fetch US Permits",
+      "name": "Fetch Live Records",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 320]
+      "position": [
+        600,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "permitNumber",
+        "options": {}
+      },
+      "id": "dedupe-permits",
+      "name": "Deduplicate Records",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        840,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const threshold = Number($('Configure Search Filters').first().json.highScoreThreshold || 60);\nreturn items.map(({ json }) => {\n  const score = Number(json.leadScore || 0);\n  const cost = Math.round(Number(json.estimatedCostUsd || 0)).toLocaleString('en-US');\n  const trades = (json.tradeCategories || []).join(', ') || 'general';\n  const tier = score >= threshold ? 'HIGH' : 'STANDARD';\n  const formattedText = `*[Permit ${tier} | ${json.city || ''}, ${json.state || ''} | Score ${score}]* ${json.permitType || 'Permit'} \u2014 $${cost}\\nAddress: ${json.address || 'N/A'} | Trades: ${trades}\\nContractor: ${json.contractorCompany || json.contractorName || 'N/A'} (${json.contractorPhone || 'no phone'})\\n${json.sourcePortalUrl || ''}`;\n  return {\n    json: {\n      ...json,\n      priorityTier: tier,\n      digestLine: `- [${json.city || 'US'}] ${json.permitType || 'Permit'} \u2014 $${cost} (${trades}, Score ${score})`,\n      formattedText\n    }\n  };\n});"
+      },
+      "id": "code-format-permits",
+      "name": "Score & Format Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        490
+      ]
     },
     {
       "parameters": {
@@ -70,23 +192,26 @@
           },
           "conditions": [
             {
-              "id": "permit-score",
-              "leftValue": "={{ $json.leadScore }}",
-              "rightValue": 60,
+              "id": "tier-high-permits",
+              "leftValue": "={{ $json.priorityTier }}",
+              "rightValue": "HIGH",
               "operator": {
-                "type": "number",
-                "operation": "gte"
+                "type": "string",
+                "operation": "equals"
               }
             }
           ],
           "combinator": "and"
         }
       },
-      "id": "if-high-score-permits",
-      "name": "Lead Score >= 60",
+      "id": "if-priority-permits",
+      "name": "High-Priority Lead?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [720, 320]
+      "position": [
+        1320,
+        490
+      ]
     },
     {
       "parameters": {
@@ -94,29 +219,160 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*[Permit Lead | ${$json.city}, ${$json.state} | Score ${$json.leadScore}]* ${$json.permitType || 'Permit'} — $${Number($json.estimatedCostUsd || 0).toLocaleString()}\\nAddress: ${$json.address || 'N/A'} | Trades: ${($json.tradeCategories || []).join(', ') || 'general'}\\nContractor: ${$json.contractorCompany || $json.contractorName || 'N/A'} (${$json.contractorPhone || 'no phone'})\\n${$json.sourcePortalUrl || ''}` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
         "options": {}
       },
       "id": "http-alert-permits",
-      "name": "Send Slack or Webhook Alert",
+      "name": "Send Immediate Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [980, 280]
+      "position": [
+        1580,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "digestLine"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "agg-digest-permits",
+      "name": "Aggregate Digest Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `*US Building & Solar Permits Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "options": {}
+      },
+      "id": "http-digest-permits",
+      "name": "Send Digest Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        600
+      ]
     }
   ],
   "connections": {
+    "Run Manually to Test": {
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Weekday 8 AM Schedule": {
-      "main": [[{ "node": "Fetch US Permits", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Fetch US Permits": {
-      "main": [[{ "node": "Lead Score >= 60", "type": "main", "index": 0 }]]
+    "Configure Search Filters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Lead Score >= 60": {
-      "main": [[{ "node": "Send Slack or Webhook Alert", "type": "main", "index": 0 }], []]
+    "Fetch Live Records": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Records": {
+      "main": [
+        [
+          {
+            "node": "Score & Format Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score & Format Lead": {
+      "main": [
+        [
+          {
+            "node": "High-Priority Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Priority Lead?": {
+      "main": [
+        [
+          {
+            "node": "Send Immediate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate Digest Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Digest Batch": {
+      "main": [
+        [
+          {
+            "node": "Send Digest Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "executionOrder": "v1" },
-  "meta": { "templateCredsSetupCompleted": false },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
   "tags": []
 }

@@ -1,17 +1,64 @@
 {
-  "name": "US Healthcare NPI Clinic Leads Outreach (Open Registry Labs)",
+  "name": "US Healthcare NPI Clinic Leads & Digest (Open Registry Labs)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup (2 minutes)\n1. Set environment variable `APIFY_TOKEN` (free $5/mo Apify credit covers ~2,500 NPI providers/mo).\n2. Set environment variable `ALERT_WEBHOOK_URL` (Slack / CRM / Google Sheets webhook).\n3. Customize `states`, `taxonomies` (e.g. `Dentist`, `Physical Therapist`, `Pharmacy`), and `enumerationType`.\n\nDocs: https://brianliwei.github.io/ | Store: https://apify.com/open-registry-labs/us-healthcare-npi-leads",
-        "height": 200,
-        "width": 340
+        "content": "## 1. Overview & Setup (2 minutes)\n\nBuild compliant B2B healthcare clinic and practitioner lead lists from the official **CMS NPPES v2.1** registry (8M+ active US providers) every Monday at 9:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,500 enriched provider records/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, CRM, or Google Sheets incoming webhook.\n\nClick **Run Manually to Test** with a narrow state filter before activating the weekly schedule.",
+        "height": 300,
+        "width": 440,
+        "color": 4
       },
-      "id": "sticky-setup-npi",
-      "name": "Setup Instructions",
+      "id": "sticky-npi-1",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 60]
+      "position": [
+        100,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Dedupe & Priority Scoring\n\nUpdate `enumerationType` (`NPI-2` clinics or `NPI-1` individuals), `activeOnly`, `withPhoneOnly`, `maxResults`, and `highScoreThreshold` inside **Configure Search Filters**.\n\n- **Deduplicate Records** removes duplicate `npi` identifiers automatically.\n- **Score & Format Lead** assigns `priorityTier` and surfaces Authorized Official decision-makers, clinic phone numbers, primary specialty, and official NPPES links.",
+        "height": 300,
+        "width": 440,
+        "color": 5
+      },
+      "id": "sticky-npi-2",
+      "name": "Dedupe & Scoring Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        570,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Priority Routing & Disclaimer\n\n- **True (`HIGH`)**: Immediately pushes complete clinic records with verified phone and named Authorized Official.\n- **False (`STANDARD`)**: Batches remaining providers via **Aggregate Digest Batch** into one weekly territory summary.\n\nCustomize `states` and `taxonomies` (for example `Dentist`, `Physical Therapist`, `Chiropractor`, `Pharmacy`) in **Fetch Live Records**.\n\n*Independent tool reading public CMS NPPES data; not affiliated with CMS or HHS. Docs: https://brianliwei.github.io/*",
+        "height": 300,
+        "width": 460,
+        "color": 6
+      },
+      "id": "sticky-npi-3",
+      "name": "Routing & Disclaimer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-npi",
+      "name": "Run Manually to Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        120,
+        410
+      ]
     },
     {
       "parameters": {
@@ -24,11 +71,61 @@
           ]
         }
       },
-      "id": "schedule-trigger-npi",
+      "id": "schedule-npi",
       "name": "Weekly Monday 9 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 320]
+      "position": [
+        120,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-npi-1",
+              "name": "enumerationType",
+              "value": "NPI-2",
+              "type": "string"
+            },
+            {
+              "id": "assign-npi-2",
+              "name": "activeOnly",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-npi-3",
+              "name": "withPhoneOnly",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-npi-4",
+              "name": "maxResults",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "assign-npi-5",
+              "name": "highScoreThreshold",
+              "value": 75,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-npi",
+      "name": "Configure Search Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        490
+      ]
     },
     {
       "parameters": {
@@ -49,16 +146,47 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"states\": [\"CA\", \"TX\"],\n  \"taxonomies\": [\"Dentist\"],\n  \"enumerationType\": \"NPI-2\",\n  \"activeOnly\": true,\n  \"withPhoneOnly\": true,\n  \"maxResults\": 50\n}",
+        "jsonBody": "={{ JSON.stringify({ states: ['CA', 'TX'], taxonomies: ['Dentist'], enumerationType: $json.enumerationType, activeOnly: $json.activeOnly, withPhoneOnly: $json.withPhoneOnly, maxResults: Number($json.maxResults) }) }}",
         "options": {
           "timeout": 120000
         }
       },
       "id": "http-fetch-npi",
-      "name": "Fetch CMS NPI Clinics",
+      "name": "Fetch Live Records",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 320]
+      "position": [
+        600,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "npi",
+        "options": {}
+      },
+      "id": "dedupe-npi",
+      "name": "Deduplicate Records",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        840,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const threshold = Number($('Configure Search Filters').first().json.highScoreThreshold || 75);\nreturn items.map(({ json }) => {\n  const score = Number(json.leadScore || 0);\n  const name = json.displayName || json.organizationName || 'Unknown Clinic';\n  const tier = score >= threshold ? 'HIGH' : 'STANDARD';\n  const formattedText = `*[NPI ${tier} | Score ${score}]* ${name} (${json.primarySpecialty || 'Healthcare'})\\nLocation: ${json.practiceCity || ''}, ${json.practiceState || ''} | Phone: ${json.practicePhone || 'N/A'}\\nAuthorized Official: ${json.authorizedOfficialName || 'N/A'} | NPI: ${json.npi || 'N/A'}\\n${json.nppesProfileUrl || ''}`;\n  return {\n    json: {\n      ...json,\n      priorityTier: tier,\n      digestLine: `- ${name} (${json.practiceCity || ''}, ${json.practiceState || ''}) \u2014 ${json.primarySpecialty || 'Healthcare'} (Score ${score})`,\n      formattedText\n    }\n  };\n});"
+      },
+      "id": "code-format-npi",
+      "name": "Score & Format Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        490
+      ]
     },
     {
       "parameters": {
@@ -70,23 +198,26 @@
           },
           "conditions": [
             {
-              "id": "npi-score",
-              "leftValue": "={{ $json.leadScore }}",
-              "rightValue": 75,
+              "id": "tier-high-npi",
+              "leftValue": "={{ $json.priorityTier }}",
+              "rightValue": "HIGH",
               "operator": {
-                "type": "number",
-                "operation": "gte"
+                "type": "string",
+                "operation": "equals"
               }
             }
           ],
           "combinator": "and"
         }
       },
-      "id": "if-high-score-npi",
-      "name": "Lead Score >= 75",
+      "id": "if-priority-npi",
+      "name": "High-Priority Lead?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [720, 320]
+      "position": [
+        1320,
+        490
+      ]
     },
     {
       "parameters": {
@@ -94,29 +225,160 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*[NPI Lead | Score ${$json.leadScore}]* ${$json.displayName || $json.organizationName} (${$json.primarySpecialty || 'Healthcare'})\\nLocation: ${$json.practiceCity || ''}, ${$json.practiceState || ''} | Phone: ${$json.practicePhone || 'N/A'}\\nAuthorized Official: ${$json.authorizedOfficialName || 'N/A'} | NPI: ${$json.npi}\\n${$json.nppesProfileUrl || ''}` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
         "options": {}
       },
       "id": "http-alert-npi",
-      "name": "Send CRM or Slack Webhook",
+      "name": "Send Immediate Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [980, 280]
+      "position": [
+        1580,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "digestLine"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "agg-digest-npi",
+      "name": "Aggregate Digest Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `*CMS NPI Healthcare Clinics Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "options": {}
+      },
+      "id": "http-digest-npi",
+      "name": "Send Digest Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        600
+      ]
     }
   ],
   "connections": {
+    "Run Manually to Test": {
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Weekly Monday 9 AM Schedule": {
-      "main": [[{ "node": "Fetch CMS NPI Clinics", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Fetch CMS NPI Clinics": {
-      "main": [[{ "node": "Lead Score >= 75", "type": "main", "index": 0 }]]
+    "Configure Search Filters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Lead Score >= 75": {
-      "main": [[{ "node": "Send CRM or Slack Webhook", "type": "main", "index": 0 }], []]
+    "Fetch Live Records": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Records": {
+      "main": [
+        [
+          {
+            "node": "Score & Format Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score & Format Lead": {
+      "main": [
+        [
+          {
+            "node": "High-Priority Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Priority Lead?": {
+      "main": [
+        [
+          {
+            "node": "Send Immediate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate Digest Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Digest Batch": {
+      "main": [
+        [
+          {
+            "node": "Send Digest Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "executionOrder": "v1" },
-  "meta": { "templateCredsSetupCompleted": false },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
   "tags": []
 }

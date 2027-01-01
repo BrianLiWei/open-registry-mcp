@@ -1,17 +1,64 @@
 {
-  "name": "UK Visa Sponsor Register Weekly Monitor (Open Registry Labs)",
+  "name": "UK Visa Sponsor Register Weekly Monitor & Digest (Open Registry Labs)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup (2 minutes)\n1. Set environment variable `APIFY_TOKEN` (free $5/mo Apify credit covers ~5,000 deduplicated UK sponsors/mo).\n2. Set environment variable `ALERT_WEBHOOK_URL` (Slack / Discord / ATS webhook).\n3. Filter by `query`, `cities`, `routes` (e.g. `Skilled Worker`, `Scale-up`), and `ratings`.\n\nDocs: https://brianliwei.github.io/ | Store: https://apify.com/open-registry-labs/uk-visa-sponsor-leads",
-        "height": 200,
-        "width": 340
+        "content": "## 1. Overview & Setup (2 minutes)\n\nQuery 140,000+ **UK Home Office** licensed visa sponsor employers from the auto-discovered daily UK Government register CSV every Monday at 9:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~5,000 deduplicated sponsor records/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, or recruiting ATS webhook.\n\nTrigger **Run Manually to Test** once to preview deduplicated output before activating the weekly cron.",
+        "height": 300,
+        "width": 440,
+        "color": 4
       },
-      "id": "sticky-setup-uk-visa",
-      "name": "Setup Instructions",
+      "id": "sticky-uk-1",
+      "name": "Overview & Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 60]
+      "position": [
+        100,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Dedupe & Priority Scoring\n\nEdit `query`, `deduplicateByCompany`, `maxResults`, and `minMultiRoutesForHigh` in **Configure Search Filters** without touching raw request JSON.\n\n- **Deduplicate Records** merges repeated `organisationName` entries.\n- **Score & Format Lead** prioritizes A-rated employers licensed across multiple immigration routes (`priorityTier = HIGH`), formatting clean summaries for recruiters and job seekers.",
+        "height": 300,
+        "width": 440,
+        "color": 5
+      },
+      "id": "sticky-uk-2",
+      "name": "Dedupe & Scoring Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        570,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Priority Routing & Disclaimer\n\n- **True (`HIGH`)**: Immediately sends multi-route A-rated sponsors to **`ALERT_WEBHOOK_URL`**.\n- **False (`STANDARD`)**: Batches single-route licensed sponsors via **Aggregate Digest Batch** into a tidy weekly digest.\n\nCustomize `cities` (such as `London`, `Manchester`, `Edinburgh`) and `routes` (`Skilled Worker`, `Scale-up`, `Global Business Mobility`) inside **Fetch Live Records**.\n\n*Independent tool reading public UK Government register data; not affiliated with the UK Home Office. Docs: https://brianliwei.github.io/*",
+        "height": 300,
+        "width": 460,
+        "color": 6
+      },
+      "id": "sticky-uk-3",
+      "name": "Routing & Disclaimer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-uk",
+      "name": "Run Manually to Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        120,
+        410
+      ]
     },
     {
       "parameters": {
@@ -24,11 +71,55 @@
           ]
         }
       },
-      "id": "schedule-trigger-uk-visa",
+      "id": "schedule-uk",
       "name": "Weekly Monday 9 AM Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 320]
+      "position": [
+        120,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-uk-1",
+              "name": "query",
+              "value": "Software",
+              "type": "string"
+            },
+            {
+              "id": "assign-uk-2",
+              "name": "deduplicateByCompany",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-uk-3",
+              "name": "maxResults",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "assign-uk-4",
+              "name": "minMultiRoutesForHigh",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-uk",
+      "name": "Configure Search Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        490
+      ]
     },
     {
       "parameters": {
@@ -49,16 +140,47 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"query\": \"Software\",\n  \"cities\": [\"London\"],\n  \"routes\": [\"Skilled Worker\"],\n  \"ratings\": [\"A rating\"],\n  \"deduplicateByCompany\": true,\n  \"maxResults\": 50\n}",
+        "jsonBody": "={{ JSON.stringify({ query: $json.query, cities: ['London'], routes: ['Skilled Worker'], ratings: ['A rating'], deduplicateByCompany: $json.deduplicateByCompany, maxResults: Number($json.maxResults) }) }}",
         "options": {
           "timeout": 120000
         }
       },
-      "id": "http-fetch-uk-visa",
-      "name": "Fetch UK Visa Sponsors",
+      "id": "http-fetch-uk",
+      "name": "Fetch Live Records",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 320]
+      "position": [
+        600,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "organisationName",
+        "options": {}
+      },
+      "id": "dedupe-uk",
+      "name": "Deduplicate Records",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        840,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const minRoutes = Number($('Configure Search Filters').first().json.minMultiRoutesForHigh || 2);\nreturn items.map(({ json }) => {\n  const routes = json.routes || [];\n  const routeCount = Number(json.routeCount || routes.length || 1);\n  const tier = (json.isARated && routeCount >= minRoutes) ? 'HIGH' : 'STANDARD';\n  const score = routeCount * (json.isARated ? 50 : 20);\n  const formattedText = `*[UK Sponsor ${tier} | ${routeCount} Routes]* ${json.organisationName || 'Unknown'}\\nCity: ${json.townCity || 'N/A'} | Routes: ${routes.join(', ') || 'Skilled Worker'}\\nRegister Date: ${json.registerDate || 'latest'}`;\n  return {\n    json: {\n      ...json,\n      leadScore: score,\n      priorityTier: tier,\n      digestLine: `- ${json.organisationName || 'Unknown'} (${json.townCity || 'UK'}) \u2014 ${routeCount} route(s)`,\n      formattedText\n    }\n  };\n});"
+      },
+      "id": "code-format-uk",
+      "name": "Score & Format Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        490
+      ]
     },
     {
       "parameters": {
@@ -70,24 +192,26 @@
           },
           "conditions": [
             {
-              "id": "uk-a-rated",
-              "leftValue": "={{ $json.isARated }}",
-              "rightValue": true,
+              "id": "tier-high-uk",
+              "leftValue": "={{ $json.priorityTier }}",
+              "rightValue": "HIGH",
               "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
+                "type": "string",
+                "operation": "equals"
               }
             }
           ],
           "combinator": "and"
         }
       },
-      "id": "if-a-rated-uk",
-      "name": "A-Rated Sponsors Only",
+      "id": "if-priority-uk",
+      "name": "High-Priority Lead?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [720, 320]
+      "position": [
+        1320,
+        490
+      ]
     },
     {
       "parameters": {
@@ -95,29 +219,160 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*[UK Visa Sponsor | A-Rated]* ${$json.organisationName}\\nCity: ${$json.townCity || 'N/A'} | Routes (${$json.routeCount || 1}): ${($json.routes || []).join(', ')}\\nRegister Date: ${$json.registerDate || 'latest'}` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
         "options": {}
       },
-      "id": "http-alert-uk-visa",
-      "name": "Send Slack or ATS Webhook",
+      "id": "http-alert-uk",
+      "name": "Send Immediate Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [980, 280]
+      "position": [
+        1580,
+        390
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "digestLine"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "agg-digest-uk",
+      "name": "Aggregate Digest Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `*UK Visa Sponsors Weekly Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "options": {}
+      },
+      "id": "http-digest-uk",
+      "name": "Send Digest Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        600
+      ]
     }
   ],
   "connections": {
+    "Run Manually to Test": {
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Weekly Monday 9 AM Schedule": {
-      "main": [[{ "node": "Fetch UK Visa Sponsors", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Configure Search Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Fetch UK Visa Sponsors": {
-      "main": [[{ "node": "A-Rated Sponsors Only", "type": "main", "index": 0 }]]
+    "Configure Search Filters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "A-Rated Sponsors Only": {
-      "main": [[{ "node": "Send Slack or ATS Webhook", "type": "main", "index": 0 }], []]
+    "Fetch Live Records": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Records": {
+      "main": [
+        [
+          {
+            "node": "Score & Format Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score & Format Lead": {
+      "main": [
+        [
+          {
+            "node": "High-Priority Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-Priority Lead?": {
+      "main": [
+        [
+          {
+            "node": "Send Immediate Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate Digest Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Digest Batch": {
+      "main": [
+        [
+          {
+            "node": "Send Digest Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "executionOrder": "v1" },
-  "meta": { "templateCredsSetupCompleted": false },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
   "tags": []
 }
