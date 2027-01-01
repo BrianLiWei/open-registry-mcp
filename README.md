@@ -2,7 +2,7 @@
 
 Standardized [Model Context Protocol (MCP) Registry](https://registry.modelcontextprotocol.io) manifests (`server.json`) for **Open Registry Labs** — five hosted, pure-HTTP public government data MCP servers powered by Apify (`streamable-http`).
 
-Each manifest is published automatically to `registry.modelcontextprotocol.io` via **GitHub Actions OIDC** (`mcp-publisher login github-oidc`), with zero stored secrets.
+Each manifest is published automatically to `registry.modelcontextprotocol.io` via **GitHub Actions OIDC** (`mcp-publisher login github-oidc`), with zero stored secrets. Live docs, cost estimator & MCP config generator: **[https://brianliwei.github.io/](https://brianliwei.github.io/)**.
 
 ## Live MCP Servers (`io.github.BrianLiWei/*`)
 
@@ -16,7 +16,7 @@ Each manifest is published automatically to `registry.modelcontextprotocol.io` v
 
 ## Quick MCP Client Configuration
 
-All five servers authenticate via an **Apify API token** passed as a Bearer token ([create an MCP-scoped token here](https://console.apify.com/settings/integrations?createApiToken=true&for=MCP)). Every Apify account includes \$5/month in free credits.
+All five servers authenticate via an **Apify API token** passed as a Bearer token ([create an MCP-scoped token here](https://console.apify.com/settings/integrations?createApiToken=true&for=MCP)). Every Apify account includes $5/month in free credits.
 
 ```json
 {
