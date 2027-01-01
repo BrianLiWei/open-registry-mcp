@@ -1,4 +1,6 @@
 # Open Registry Labs — Official MCP Registry Hub
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-brianliwei-open-registry-mcp-8dec3e8b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-brianliwei-open-registry-mcp-8dec3e8b)
+
 
 Standardized [Model Context Protocol (MCP) Registry](https://registry.modelcontextprotocol.io) manifests (`server.json`) for **Open Registry Labs** — five hosted, pure-HTTP public government data MCP servers powered by Apify (`streamable-http`).
 
