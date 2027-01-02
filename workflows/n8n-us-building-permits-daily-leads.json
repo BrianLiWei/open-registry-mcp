@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 1. Overview & Setup (2 minutes)\n\nPull normalized residential and commercial building, solar, roofing, HVAC, and construction permits across **Austin, NYC, Chicago, Seattle, San Francisco, and Los Angeles** every weekday at 8:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,500 normalized permits/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, Make, or field-sales CRM webhook.\n\nRun **Run Manually to Test** first to inspect normalized fields.",
+        "content": "## 1. Overview & Setup (2 minutes)\n\nPull normalized residential and commercial building, solar, roofing, HVAC, and construction permits across **Austin, NYC, Chicago, Seattle, San Francisco, and Los Angeles** every weekday at 8:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,500 normalized permits/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, Make, or field-sales CRM webhook (auto-detects Slack `{ text }` vs standard Discord `{ content }`, \u22642000 chars).\n\nRun **Run Manually to Test** first to inspect normalized fields.",
         "height": 300,
         "width": 440,
         "color": 4
@@ -219,7 +219,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: String($json.formattedText || '').slice(0, 1990) } : { text: String($json.formattedText || '') }) }}",
         "options": {}
       },
       "id": "http-alert-permits",
@@ -257,7 +257,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*US Building & Solar Permits Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: (`*US Building & Solar Permits Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n')).slice(0, 1990) } : { text: `*US Building & Solar Permits Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
         "options": {}
       },
       "id": "http-digest-permits",

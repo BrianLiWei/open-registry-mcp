@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 1. Overview & Setup (2 minutes)\n\nQuery 140,000+ **UK Home Office** licensed visa sponsor employers from the auto-discovered daily UK Government register CSV every Monday at 9:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~5,000 deduplicated sponsor records/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, or recruiting ATS webhook.\n\nTrigger **Run Manually to Test** once to preview deduplicated output before activating the weekly cron.",
+        "content": "## 1. Overview & Setup (2 minutes)\n\nQuery 140,000+ **UK Home Office** licensed visa sponsor employers from the auto-discovered daily UK Government register CSV every Monday at 9:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~5,000 deduplicated sponsor records/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, Discord, or recruiting ATS webhook (auto-detects Slack `{ text }` vs standard Discord `{ content }`, \u22642000 chars).\n\nTrigger **Run Manually to Test** once to preview deduplicated output before activating the weekly cron.",
         "height": 300,
         "width": 440,
         "color": 4
@@ -219,7 +219,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: String($json.formattedText || '').slice(0, 1990) } : { text: String($json.formattedText || '') }) }}",
         "options": {}
       },
       "id": "http-alert-uk",
@@ -257,7 +257,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*UK Visa Sponsors Weekly Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: (`*UK Visa Sponsors Weekly Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n')).slice(0, 1990) } : { text: `*UK Visa Sponsors Weekly Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
         "options": {}
       },
       "id": "http-digest-uk",

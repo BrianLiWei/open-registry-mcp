@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 1. Overview & Setup (2 minutes)\n\nBuild compliant B2B healthcare clinic and practitioner lead lists from the official **CMS NPPES v2.1** registry (8M+ active US providers) every Monday at 9:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,500 enriched provider records/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, CRM, or Google Sheets incoming webhook.\n\nClick **Run Manually to Test** with a narrow state filter before activating the weekly schedule.",
+        "content": "## 1. Overview & Setup (2 minutes)\n\nBuild compliant B2B healthcare clinic and practitioner lead lists from the official **CMS NPPES v2.1** registry (8M+ active US providers) every Monday at 9:00 AM.\n\n### Required Environment Variables\n- **`APIFY_TOKEN`**: Free Apify account ($5/mo credits cover ~2,500 enriched provider records/month).\n- **`ALERT_WEBHOOK_URL`**: Slack, CRM, or Google Sheets incoming webhook (auto-detects Slack `{ text }` vs standard Discord `{ content }`, \u22642000 chars).\n\nClick **Run Manually to Test** with a narrow state filter before activating the weekly schedule.",
         "height": 300,
         "width": 440,
         "color": 4
@@ -225,7 +225,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.formattedText }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: String($json.formattedText || '').slice(0, 1990) } : { text: String($json.formattedText || '') }) }}",
         "options": {}
       },
       "id": "http-alert-npi",
@@ -263,7 +263,7 @@
         "url": "={{ $env.ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `*CMS NPI Healthcare Clinics Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
+        "jsonBody": "={{ JSON.stringify(/discord(?:app)?\\.com\\/api\\/webhooks\\//i.test($env.ALERT_WEBHOOK_URL || '') && !/\\/slack\\/?$/i.test($env.ALERT_WEBHOOK_URL || '') ? { content: (`*CMS NPI Healthcare Clinics Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n')).slice(0, 1990) } : { text: `*CMS NPI Healthcare Clinics Digest (${($json.digestLine || []).length} items)*\\n` + ($json.digestLine || []).slice(0, 20).join('\\n') }) }}",
         "options": {}
       },
       "id": "http-digest-npi",
