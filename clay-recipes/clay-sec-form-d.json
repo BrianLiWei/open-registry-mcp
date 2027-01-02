@@ -1,0 +1,33 @@
+{
+  "recipeName": "SEC Form D Funded Operating Startups (Clay HTTP API)",
+  "method": "POST",
+  "url": "https://api.apify.com/v2/acts/open-registry-labs~sec-form-d-startup-leads/run-sync-get-dataset-items",
+  "headers": {
+    "Authorization": "Bearer YOUR_APIFY_TOKEN",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "lookbackDays": 7,
+    "states": ["CA", "NY", "TX"],
+    "excludePooledInvestmentFunds": true,
+    "equityOnly": true,
+    "minAmountSoldUsd": 500000,
+    "excludeIds": [],
+    "onlyNewSinceLastRun": false,
+    "stateKey": "clay-daily-form-d",
+    "maxResults": 25
+  },
+  "recommendedMappedColumns": [
+    "companyName",
+    "filingDate",
+    "totalAmountSoldUsd",
+    "industryGroup",
+    "state",
+    "primaryExecutiveName",
+    "phoneNumber",
+    "leadScore",
+    "filingUrl"
+  ],
+  "estimatedCostFreeUsdPer1k": 3.0,
+  "estimatedCostGoldUsdPer1k": 2.1
+}

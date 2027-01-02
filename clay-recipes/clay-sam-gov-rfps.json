@@ -1,0 +1,34 @@
+{
+  "recipeName": "SAM.gov Active RFPs & Contracting Officer Emails (Clay HTTP API)",
+  "method": "POST",
+  "url": "https://api.apify.com/v2/acts/open-registry-labs~us-sam-gov-contracts/run-sync-get-dataset-items",
+  "headers": {
+    "Authorization": "Bearer YOUR_APIFY_TOKEN",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "query": "cybersecurity",
+    "activeOnly": true,
+    "naicsCodes": ["541511", "541512", "541519"],
+    "includeFullDetails": true,
+    "excludeIds": [],
+    "onlyNewSinceLastRun": false,
+    "stateKey": "clay-daily-sam-gov",
+    "maxResults": 25
+  },
+  "recommendedMappedColumns": [
+    "solicitationNumber",
+    "title",
+    "agency",
+    "responseDeadline",
+    "primaryNaics",
+    "setAside",
+    "primaryContactName",
+    "primaryContactEmail",
+    "primaryContactPhone",
+    "leadScore",
+    "samUrl"
+  ],
+  "estimatedCostFreeUsdPer1k": 2.5,
+  "estimatedCostGoldUsdPer1k": 1.75
+}

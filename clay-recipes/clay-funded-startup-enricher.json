@@ -1,0 +1,34 @@
+{
+  "recipeName": "Funded Startup Outbound Enricher — YC + Form D + DNS (Clay HTTP API)",
+  "method": "POST",
+  "url": "https://api.apify.com/v2/acts/open-registry-labs~funded-startup-outbound-enricher/run-sync-get-dataset-items",
+  "headers": {
+    "Authorization": "Bearer YOUR_APIFY_TOKEN",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "source": "both",
+    "states": [],
+    "lookbackDays": 14,
+    "includeRdap": true,
+    "excludeIds": [],
+    "maxResults": 10
+  },
+  "recommendedMappedColumns": [
+    "leadId",
+    "source",
+    "companyName",
+    "batchOrForm",
+    "domain",
+    "mxProvider",
+    "hasDmarc",
+    "domainAgeDays",
+    "techStack",
+    "publicEmails",
+    "raisedAmountUsd",
+    "outboundReadinessScore",
+    "recommendedOutreachAngle"
+  ],
+  "estimatedCostFreeUsdPer1k": 15.0,
+  "rdapAddonFreeUsdPer1k": 5.0
+}
