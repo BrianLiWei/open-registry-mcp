@@ -1,0 +1,32 @@
+{
+  "recipeName": "B2B Email, Domain & Tech Stack Verifier — Per-Row Enrichment (Clay HTTP API)",
+  "clayMode": "http_api_enrichment",
+  "clayEnrichmentPath": "Add column -> Add enrichment -> HTTP API (or native Apify -> Run Apify Actor)",
+  "authStorage": "Use a saved Clay HTTP API (Headers) account (Key: Authorization, Value: Bearer YOUR_APIFY_TOKEN)",
+  "dynamicColumnTokens": ["{{Domain}}"],
+  "autoUpdateWarning": "Turn OFF Auto-update while testing, test on 1–3 rows first, and map {{Domain}} (or {{Work Email}}) from an existing Clay column.",
+  "method": "POST",
+  "url": "https://api.apify.com/v2/acts/open-registry-labs~b2b-email-domain-verifier/run-sync-get-dataset-items",
+  "headers": {
+    "Authorization": "Bearer YOUR_APIFY_TOKEN",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "inputs": ["{{Domain}}"],
+    "checkWebsite": true,
+    "checkRdap": true,
+    "maxResults": 1
+  },
+  "recommendedMappedColumns": [
+    "status",
+    "leadQualityScore",
+    "mxProvider",
+    "hasSpf",
+    "hasDmarc",
+    "domainAgeDays",
+    "techStack",
+    "publicEmails"
+  ],
+  "estimatedCostFreeUsdPer1k": 0.75,
+  "websiteEnrichAddonUsdPer1k": 1.2
+}

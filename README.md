@@ -34,7 +34,7 @@ All five servers authenticate via an **Apify API token** passed as a Bearer toke
 
 ## Open-Source Companion Repositories & Clay Recipes
 
-- **Clay HTTP API Enrichment Recipes** (`$0.002–$0.015/row` vs 3–5 Clay credits): [`clay-recipes/`](./clay-recipes/) · [Clay Pillar Guide](https://brianliwei.github.io/guides/clay-http-api-enrichment-sec-sam-gov.html)
+- **Clay Data Source & Per-Row Enrichment Recipes** (`1 request = 1 batch import` via native `Import data from Apify Actor` or `HTTP API as Source`; dynamic `{{Domain}}` per-row example included): [`clay-recipes/`](./clay-recipes/) · [Clay Pillar Guide](https://brianliwei.github.io/guides/clay-http-api-enrichment-sec-sam-gov.html)
 - **66 Live-Data Vertical Guides & Daily Samples**: [brianliwei.github.io/guides/](https://brianliwei.github.io/guides/) · [Live Sample Filter](https://brianliwei.github.io/#samples)
 - **SAM.gov RFP Monitor** (Python/Node CLIs, GitHub Actions, n8n workflow): [BrianLiWei/sam-gov-rfp-monitor](https://github.com/BrianLiWei/sam-gov-rfp-monitor)
 - **SEC Form D Funding Tracker** (Python/Node CLIs, GitHub Actions, n8n workflow): [BrianLiWei/sec-form-d-funding-tracker](https://github.com/BrianLiWei/sec-form-d-funding-tracker)

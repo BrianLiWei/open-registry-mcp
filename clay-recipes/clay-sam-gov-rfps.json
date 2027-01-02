@@ -1,5 +1,12 @@
 {
-  "recipeName": "SAM.gov Active RFPs & Contracting Officer Emails (Clay HTTP API)",
+  "recipeName": "SAM.gov Active RFPs & Contracting Officer Emails — Bulk Source (Clay HTTP API / Apify Source)",
+  "clayMode": "http_api_source",
+  "clayNativeAlternative": "Import data from Apify Actor (Available on all Clay plans, BYO Apify API key)",
+  "claySourcePath": "Actions -> View all sources -> Import data from an HTTP API",
+  "authStorage": "Use a saved Clay HTTP API (Headers) account (Key: Authorization, Value: Bearer YOUR_APIFY_TOKEN) — never paste raw tokens in plain-text column headers",
+  "resultsPath": "",
+  "expectedRequestsPerImport": 1,
+  "warning": "DO NOT run this static bulk query as a per-row Clay Enrichment column or click 'Save & run first 10 rows' — that would fire 10 identical Actor runs and bill 10x duplicate leads.",
   "method": "POST",
   "url": "https://api.apify.com/v2/acts/open-registry-labs~us-sam-gov-contracts/run-sync-get-dataset-items",
   "headers": {
